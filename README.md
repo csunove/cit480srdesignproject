@@ -1,4 +1,4 @@
-# Mentor & Me v1
+# Mentor & Me v2
 
 CSUN CIT Senior Design, Team 3. React **18**, TypeScript, Vite, Tailwind CSS,
 Python **3.11**, FastAPI, SQLAlchemy, PostgreSQL **16**, Alembic, and GitHub Actions.
