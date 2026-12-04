@@ -7,6 +7,19 @@ Mentor & Me connects CSUN students and alumni for mentorship. The team has deplo
 the starter backend and frontend on AWS and added the Figma Make design as an
 interactive prototype.
 
+## Semester scope
+
+**Fall 2026 delivers an interactive browser-based prototype with simulated data.**
+The goal is to demonstrate the student and mentor journeys, review the interface,
+and make the class demo consistent and reliable. Simulated accounts, profiles,
+requests, matches, messages, and recommendation scores are intentional for this
+semester. No app store release is planned.
+
+**Next semester covers live application data and backend feature integration.**
+Real authentication, email verification, persistent profiles and messages, domain
+schema, and calculated recommendations belong to that phase. The existing FastAPI,
+PostgreSQL, Docker, and CI foundation supports that later work.
+
 ## Live site and current progress
 
 - [Project landing page](https://mentorandme.com/)
@@ -15,16 +28,18 @@ interactive prototype.
 
 | Area | Current implementation | Next work |
 | --- | --- | --- |
-| Frontend | React prototype with signup, mentor and mentee profile setup, discovery, requests, matches, and chat screens | Review desktop and mobile layouts and connect screens to backend endpoints |
-| Backend foundation | FastAPI health endpoints, PostgreSQL connectivity checks, and a baseline migration | Implement account, profile, matching, request, and messaging endpoints |
-| Data | The baseline migration creates and seeds `system_release` | Add domain tables and migrations for the application features |
+| Frontend | React prototype with signup, mentor and mentee profile setup, discovery, requests, matches, and chat screens | This semester: validate demo journeys, state consistency, accessibility, and responsive layouts |
+| Backend foundation | FastAPI health endpoints, PostgreSQL connectivity checks, and a baseline migration | Next semester: implement authentication and application endpoints |
+| Data | The baseline migration creates and seeds `system_release` | Next semester: add domain tables and persistent application data |
 | Hosting | AWS deployment with the `mentorandme.com` domain | Confirm the deployment branch and document the deployment procedure with the hosting teammate |
 | Validation | Backend, frontend, and container CI checks passed for the frontend prototype PR | Review the deployed user flows and repeat checks for later changes |
 
 The prototype uses sample profiles, fixed match percentages, and browser memory.
 Signup and chat interactions demonstrate the intended flow. Real account creation,
 authentication, saved profiles, calculated recommendations, and persistent messages
-are planned backend integration work. Use sample information when reviewing it.
+are next-semester backend integration work. Use fictional information and sample
+passwords when reviewing it. Passing CI verifies the checks described below; it does
+not establish that every prototype journey has been manually reviewed.
 
 ## Updated interactive prototype
 
@@ -37,7 +52,7 @@ profile tabs. The prototype displays a sample-data notice throughout.
 These are browser-only demonstrations. No email is sent, no account is authenticated,
 and generated summaries, research references, match scores, and recommendation weights
 are illustrative fixtures, not actual AI results or verified research. Data resets on
-refresh. Backend integration remains future work. The existing health page, API,
+refresh. Backend feature integration is scheduled for next semester. The existing health page, API,
 Docker setup, and AWS deployment configuration are retained.
 
 ## Run with Docker
@@ -45,7 +60,7 @@ Docker setup, and AWS deployment configuration are retained.
 Install Docker with Compose v2, then from this directory:
 
 ```sh
-cp .env.example .env
+test -f .env || cp .env.example .env
 docker compose up --build -d --wait
 ```
 
@@ -68,7 +83,7 @@ Prerequisites: Python 3.11, Node 22.12+, pnpm 10.28.2, and PostgreSQL 16.
 Vite's Node requirements: https://vite.dev/guide/.
 
 ```sh
-cp .env.example .env
+test -f .env || cp .env.example .env
 # Set DATABASE_URL in .env to your local PostgreSQL instance.
 cd backend
 python3.11 -m venv .venv
@@ -95,6 +110,23 @@ bundle. The same frontend image can be used across environments with a same-orig
 explicit offline message, without caching health responses. Full offline operation
 and cross-browser installation verification remain future work.
 
+## Prototype-only development
+
+For this semester's frontend work, Node 22.12+ and pnpm 10.28.2 are sufficient.
+Docker, Python, PostgreSQL, and an AWS connection are not required to run the demo:
+
+```sh
+cd frontend
+corepack enable
+corepack prepare pnpm@10.28.2 --activate
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+Open http://localhost:5173/prototype. The landing page's health check will report
+an unavailable API if the backend is not running; this does not prevent using the
+prototype. The full-stack instructions above remain available for infrastructure work.
+
 ## Figma prototype
 
 Open **Open the design prototype** on the landing page, or visit
@@ -105,7 +137,7 @@ profiles, mentor discovery, requests, matches, and chat.
 
 ## Configuration
 
-`DATABASE_URL` is required. Example shape (not real credentials):
+`DATABASE_URL` is required for the backend and migrations, not for the standalone prototype. Example shape (not real credentials):
 
 ```
 postgresql+psycopg://USER:URL_ENCODED_PASSWORD@HOST:5432/DATABASE?sslmode=verify-full&sslrootcert=/run/certs/provider-ca.pem
@@ -160,39 +192,49 @@ migration upgrade/downgrade/upgrade, frontend tests and build, and a Docker Comp
 smoke test through the frontend proxy. Backend dependencies and frontend dependencies
 are locked in requirements.txt and pnpm-lock.yaml. Refresh them deliberately.
 
-## Proposed matching approach
+## Matching demonstrations and future scoring
 
-The following weights are a starting proposal for team review. The prototype's
-current match percentages are fixed demo values. The backend will calculate and
-return recommendations after profiles are stored in the database.
+The prototype uses fixed sample match percentages and illustrative explanations.
+It displays example weights of 65% for semantic goal overlap, 20% for coursework
+and skill readiness, and 15% for availability and cadence. Generated summaries and
+research citations are sample content, not verified sources or model outputs.
 
-First, filter candidates using agreed eligibility rules, including mentor role,
-active status, and available mentoring capacity. Rank eligible mentors using the
-student's preferences and the mentor's profile.
+An earlier README proposed a different 40/30/20/10 scoring model. Neither set of
+weights is an approved production algorithm. Next semester, the team should agree
+on the eligibility rules, profile fields, ranking method, missing-data handling,
+and evaluation criteria before implementing calculated recommendations. A score
+explains suggested alignment; mutual acceptance remains the intended gate to messaging.
 
-| Comparison | Proposed weight |
-| --- | --- |
-| Mentor expertise aligns with student interests | 40% |
-| Mentor can support the student's career goals | 30% |
-| Availability overlaps | 20% |
-| Preferred meeting format aligns | 10% |
+## This semester: prototype priorities
 
-Normalize each comparison to a value between 0 and 1, multiply by its weight, and
-sum the results for a score from 0 to 100. Before implementing scoring, agree on
-shared interest and goal tags, availability fields and time zones, treatment of
-missing answers, and a stable order for tied scores. The score describes profile
-alignment. A confirmed mentorship requires both participants to accept.
+These are planned improvements, not claims of completed validation:
 
-## Next development priorities
+1. Walk through the student and mentor demo journeys and fix broken navigation or
+   dead ends, including signup previews, onboarding, discovery, requests, and chat.
+2. Make simulated state consistent: interest, acceptance, match lists, and chat
+   access should reflect the same demo decisions.
+3. Review desktop and mobile layouts, keyboard navigation, labels, and loading,
+   empty, error, and validation states.
+4. Provide a clear demo reset. Decide whether non-sensitive sample progress should
+   survive a refresh; currently all prototype state resets on reload.
+5. Split the large prototype file into screens, shared components, and sample-data
+   modules while preserving behavior, to simplify team contributions and later integration.
+6. Review and deploy the prototype through the existing AWS hosting workflow and
+   capture screenshots or a short recording of the actual demonstrated behavior.
 
-1. Implement account creation and login with backend validation.
-2. Save mentor and mentee profiles and verify they persist after logout and reload.
-3. Implement mentor eligibility and the agreed matching score, then return ranked
-   recommendations to the discovery screen.
-4. Save requests and track acceptance by both participants.
-5. Enable persistent conversations for accepted matches.
-6. Review complete flows on desktop and mobile and exercise validation, loading,
-   empty, and error states.
+For sprint reporting, distinguish planned work, implemented interactions, tested
+flows, and deployed changes. Completion means the agreed demo journey works and has
+been reviewed, with repository and demo evidence. Live data is not a completion
+requirement for this semester.
+
+## Next semester: live application integration
+
+1. Implement real registration, login, email verification, and authorization.
+2. Add domain migrations and persist mentor and mentee profiles.
+3. Implement eligibility filtering and the agreed recommendation approach.
+4. Persist requests and mutual acceptance, with server-enforced state transitions.
+5. Add persistent conversations restricted to authorized matched participants.
+6. Test data isolation, validation, and full application journeys against the backend.
 
 ## Branches and review
 
@@ -223,6 +265,8 @@ credentials outside Git and frontend code. Confirm the database network path and
 TLS configuration with the hosting teammate.
 
 After deployment, check the landing page, `/prototype`, `/api/health`, and the
-features delivered by the release. A healthy database probe verifies connection
-availability. Feature readiness also requires the relevant schema, endpoints, and
-complete user flows to work.
+demo flows delivered by the release. Deploying a branch to GitHub does not itself
+confirm an AWS deployment. A healthy database probe verifies connectivity only.
+This semester, assess prototype readiness through the reviewed simulated journeys.
+Next semester, live-feature readiness will additionally require the relevant schema,
+endpoints, authorization, and persistent data to work together.
