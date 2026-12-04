@@ -26,6 +26,20 @@ Signup and chat interactions demonstrate the intended flow. Real account creatio
 authentication, saved profiles, calculated recommendations, and persistent messages
 are planned backend integration work. Use sample information when reviewing it.
 
+## Updated interactive prototype
+
+The December 3 Figma export is integrated at `/prototype`. It adds separate sign-in
+and email verification previews, role selection, expanded student and mentor onboarding,
+student profiles and interests, availability and meeting previews, mentor requests,
+and explanatory recommendation screens. Discovery includes swipe controls and mentor
+profile tabs. The prototype displays a sample-data notice throughout.
+
+These are browser-only demonstrations. No email is sent, no account is authenticated,
+and generated summaries, research references, match scores, and recommendation weights
+are illustrative fixtures, not actual AI results or verified research. Data resets on
+refresh. Backend integration remains future work. The existing health page, API,
+Docker setup, and AWS deployment configuration are retained.
+
 ## Run with Docker
 
 Install Docker with Compose v2, then from this directory:
